@@ -1,0 +1,19 @@
+# ビルドの出力
+app/bin/
+app/obj/
+core/build*/
+core/third_party/
+installer/output/
+proto/.venv/
+__pycache__/
+.vs/
+
+# 原稿と、原稿から作ったもの（外に出さない）
+sample/
+work/
+data/
+models/
+
+# 手元の動作確認
+.wintest/
+tests/scenarios/

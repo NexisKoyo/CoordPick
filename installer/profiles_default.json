@@ -1,0 +1,112 @@
+[
+  {
+    "id": "lineprinter-menseki",
+    "header_signature": [
+      "NO",
+      "NAME",
+      "X",
+      "Y",
+      "DX",
+      "(DX)X(Y)/2",
+      "S",
+      "ANGLE",
+      "GENZUNO."
+    ],
+    "roles": [
+      "NO",
+      "NAME",
+      "X",
+      "Y",
+      "IGNORE",
+      "IGNORE",
+      "IGNORE",
+      "IGNORE",
+      "IGNORE"
+    ],
+    "null_names": [
+      "KOUTEN"
+    ],
+    "recognizer": "lineprinter_num",
+    "confirmed": true,
+    "seen": 0
+  },
+  {
+    "id": "lineprinter-zahyo",
+    "header_signature": [
+      "NO",
+      "テンメイ",
+      "X",
+      "Y",
+      "ズメンNO.",
+      "ホウコウカク",
+      "キョリ",
+      "NO"
+    ],
+    "roles": [
+      "NO",
+      "NAME",
+      "X",
+      "Y",
+      "IGNORE",
+      "IGNORE",
+      "IGNORE",
+      "IGNORE"
+    ],
+    "null_names": [
+      "KOUTEN"
+    ],
+    "recognizer": "lineprinter_num",
+    "confirmed": true,
+    "seen": 0
+  },
+  {
+    "id": "lineprinter-zahyo",
+    "variant": "p104の見出しの読み",
+    "header_signature": [
+      "NO",
+      "TUA1",
+      "X",
+      "Y",
+      "ス\"メンNU。",
+      "(おウコウカク)(キョリ)(NO)"
+    ],
+    "roles": [
+      "NO",
+      "NAME",
+      "X",
+      "Y",
+      "IGNORE",
+      "IGNORE"
+    ],
+    "null_names": [
+      "KOUTEN"
+    ],
+    "recognizer": "lineprinter_num",
+    "confirmed": true,
+    "seen": 0
+  },
+  {
+    "id": "lineprinter-zahyo",
+    "variant": "p151の見出しの読み",
+    "header_signature": [
+      "(NO)(テDAイ)",
+      "X",
+      "Y",
+      "X\"ADNO.",
+      "(お2コつか2)(キヨリ)(NO)"
+    ],
+    "roles": [
+      "NO",
+      "X",
+      "Y",
+      "IGNORE",
+      "IGNORE"
+    ],
+    "null_names": [
+      "KOUTEN"
+    ],
+    "recognizer": "lineprinter_num",
+    "confirmed": true,
+    "seen": 0
+  }
+]

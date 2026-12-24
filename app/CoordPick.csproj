@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 画面（C# WinForms）。解析の本体は core の sokuryo_core.dll（C++）で、P/Invoke で呼ぶ。
+       先に core をビルドしておくこと（core\README.md）。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>CoordPick</RootNamespace>
+    <AssemblyName>CoordPick</AssemblyName>
+    <Product>CoordPick</Product>
+    <ApplicationIcon>CoordPick.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.8.1</Version>
+    <CoreBin>$(MSBuildThisFileDirectory)..\core\build\Release</CoreBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <!-- C++のDLL一式を出力先に置く -->
+  <ItemGroup>
+    <Content Include="$(CoreBin)\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="CheckCore" BeforeTargets="Build">
+    <Error Condition="!Exists('$(CoreBin)\sokuryo_core.dll')" Text="sokuryo_core.dll がありません。先に core をビルドしてください（core\README.md）。" />
+  </Target>
+
+</Project>

@@ -1,0 +1,47 @@
+CoordPick に含まれる第三者のソフトウェア
+
+このアプリは次のソフトウェア・モデルを含みます。それぞれのライセンス文は licenses フォルダにあります。
+
+- ONNX Runtime 1.32.0 (Microsoft) — MIT License
+    licenses\onnxruntime\LICENSE.txt, ThirdPartyNotices.txt
+- OpenCV 5.1.0 — Apache License 2.0
+    licenses\opencv\LICENSE.txt
+- PDFium (chromium/8218) — BSD 3-Clause / Apache License 2.0
+    licenses\pdfium\LICENSE.txt
+- JSON for Modern C++ 3.12.0 — MIT License
+    Copyright (c) 2013 - 2025 Niels Lohmann <https://nlohmann.me>
+    （ライセンス文は末尾）
+- PP-OCRv6 の文字検出・文字認識モデル (PaddlePaddle / PaddleOCR) — Apache License 2.0
+    models\PP-OCRv6_det_small.onnx, models\PP-OCRv6_rec_small.onnx（ONNX形式に変換したもの）
+    Apache License 2.0 の本文は licenses\opencv\LICENSE.txt と同じ
+- 手書き数字の認識モデル models\handwritten_digit.onnx
+    このアプリのために学習したもの。学習には MNIST（Y. LeCun, C. Cortes, C. J. C. Burges による手書き数字のデータ）を加工して使った。
+    データそのものは含まない
+- Microsoft Visual C++ ランタイム (msvcp140.dll, vcruntime140.dll ほか)
+    Visual Studio のライセンス条項にもとづく再頒布可能ファイル
+
+GPU追加パックを入れた場合は、さらに NVIDIA CUDA / cuDNN の実行時ライブラリを含みます
+（NVIDIA のソフトウェア使用許諾契約にもとづく再頒布可能ファイル）。
+
+---------------------------------------------------------------------------
+JSON for Modern C++ — MIT License
+
+Copyright (c) 2013-2025 Niels Lohmann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
