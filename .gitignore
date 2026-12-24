@@ -12,7 +12,15 @@ __pycache__/
 sample/
 work/
 data/
-models/
+
+# モデルは、インストーラに入れるものだけを管理する
+models/*
+!models/PP-OCRv6_det_small.onnx
+!models/PP-OCRv6_rec_small.onnx
+!models/lineprinter_num.onnx
+!models/lineprinter_num.ckpt
+!models/handwritten_digit.onnx
+!models/lineprinter_num_base/
 
 # 手元の動作確認
 .wintest/
