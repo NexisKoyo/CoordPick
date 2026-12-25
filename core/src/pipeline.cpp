@@ -161,7 +161,8 @@ double seconds_since(std::chrono::steady_clock::time_point t0) {
 }
 
 // OCR。保存済みのページは読むだけ。新しく処理したページ数を返す
-int ocr_pages(const RunOptions& opt, const std::vector<int>& pages, std::vector<PageData>& out, bool& used_gpu) {
+int ocr_pages(const RunOptions& opt, const std::vector<int>& pages, std::vector<PageData>& out, bool& used_gpu,
+              std::string& gpu_error) {
     const std::string dir = opt.cache + "/" + stem_of(opt.pdf);
     const std::string num_path = opt.num_model.empty() ? opt.models + "/lineprinter_num.onnx" : opt.num_model;
     // 差し替えた版は、どれもファイル名が同じなので、フォルダ名（版の名前）も目印に入れる
@@ -223,6 +224,7 @@ int ocr_pages(const RunOptions& opt, const std::vector<int>& pages, std::vector<
                     eng = std::make_unique<OcrEngine>(opt.models + "/PP-OCRv6_det_small.onnx",
                                                       opt.models + "/PP-OCRv6_rec_small.onnx", opt.use_gpu);
                     used_gpu = eng->gpu();
+                    gpu_error = eng->gpu_error();
                 }
                 pd.tokens = eng->run(gray, pd.dpi, &clean);
                 json fr = d["frames"];
@@ -252,6 +254,7 @@ int ocr_pages(const RunOptions& opt, const std::vector<int>& pages, std::vector<
                         eng = std::make_unique<OcrEngine>(opt.models + "/PP-OCRv6_det_small.onnx",
                                                           opt.models + "/PP-OCRv6_rec_small.onnx", opt.use_gpu);
                         used_gpu = eng->gpu();
+                        gpu_error = eng->gpu_error();
                     }
                     std::vector<Token> names;
                     for (const HwRow& r : hw.rows) {
@@ -394,9 +397,11 @@ json run(const RunOptions& opt) {
     std::vector<PageData> data;
     data.reserve(pages.size());
     bool used_gpu = false;
-    int fresh = ocr_pages(opt, pages, data, used_gpu);
+    std::string gpu_error;
+    int fresh = ocr_pages(opt, pages, data, used_gpu, gpu_error);
     double t_ocr = seconds_since(t0);
     if (fresh) log("OCR: " + std::to_string(fresh) + "ページ (" + (used_gpu ? "GPU" : "CPU") + ")");
+    if (fresh && !gpu_error.empty()) log("GPUを使えなかった理由: " + gpu_error);
 
     auto t1 = std::chrono::steady_clock::now();
     ProfileStore store(opt.profiles);
@@ -574,6 +579,7 @@ json run(const RunOptions& opt) {
             {"cross", {{"coord_outlier", xstat.coord_outlier}, {"label_split", xstat.label_split},
                        {"agree", xstat.agree}, {"matched", xstat.matched}}},
             {"dups", dn}, {"corrections", {{"applied", fixed}, {"stale", stale}}}, {"ocr_pages", fresh}, {"gpu", used_gpu},
+            {"gpu_error", gpu_error},
             {"seconds", {{"ocr", round_n(t_ocr, 2)}, {"analyze", round_n(t_analyze, 2)}}}};
 }
 

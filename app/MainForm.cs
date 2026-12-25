@@ -176,11 +176,17 @@ namespace CoordPick
             Controls.Add(tools);
             Controls.Add(status);
 
+            lblDevice.Click += (s, e) =>
+            {
+                if (gpuReason.Length > 0)
+                    MessageBox.Show(this, gpuReason + "\n\n（Ctrl+C でこの文章を写せます）", "GPUを使えなかった理由", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            };
             Load += (s, e) =>
             {
                 mainSplit.SplitterDistance = 252;
                 rightSplit.SplitterDistance = (int)(rightSplit.Height * 0.56);
                 lblDevice.Text = "コア " + Native.Version();
+                lblDevice.ToolTipText = "解析でOCRをすると、GPUとCPUのどちらで動いたかをここに出す";
                 if (startArgs.Length > 0 && File.Exists(startArgs[0]))
                 {
                     OpenPdf(startArgs[0]);
@@ -469,7 +475,7 @@ namespace CoordPick
             }
             Dictionary<string, object> res = t.Result;
             if (Json.I(res, "ocr_pages") > 0)
-                lblDevice.Text = Json.B(res, "gpu") ? "GPU（CUDA）で実行" : "CPUで実行";
+                ShowDevice(Json.B(res, "gpu"), Json.S(res, "gpu_error"), btnCpu.Checked);
             doc = DocResult.Load(workDir);
             if (byUser) chkOnlyBlocks.Checked = true;
             RefreshAll();
@@ -490,6 +496,22 @@ namespace CoordPick
             int blocks = doc.Blocks.Values.Sum(b => b.Count);
             return "ページ " + doc.Pages.Count + "   ブロック " + blocks + "   行 " + doc.Points.Count + "   CSVに出る点 " + doc.Points.Count(p => p.Use) +
                    "   エラー行 " + doc.Points.Count(p => p.HasError && !p.Excluded) + "   要確認 " + doc.Points.Count(p => p.NeedsReview) + "   重複の報告 " + doc.Dups.Count;
+        }
+
+        private string gpuReason = "";
+
+        /// <summary>右上に、OCRがGPUとCPUのどちらで動いたかを出す。GPUを使えなかったときは理由も見られるようにする。</summary>
+        private void ShowDevice(bool gpu, string error, bool cpuOnly)
+        {
+            if (gpu) { gpuReason = ""; lblDevice.Text = "GPU（CUDA）で実行"; lblDevice.ToolTipText = "OCRはGPUで動いた"; }
+            else if (cpuOnly) { gpuReason = ""; lblDevice.Text = "CPUで実行"; lblDevice.ToolTipText = "「CPUだけで実行」がオンなのでGPUを使っていない"; }
+            else if (error.Length > 0)
+            {
+                gpuReason = error;
+                lblDevice.Text = "CPUで実行（GPU不可・クリックで理由）";
+                lblDevice.ToolTipText = error;
+            }
+            else { gpuReason = ""; lblDevice.Text = "CPUで実行"; lblDevice.ToolTipText = ""; }
         }
 
         // ================= 認識器の学習 =================

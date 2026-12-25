@@ -50,8 +50,10 @@ cv::Mat work_image(const cv::Mat& gray);
 // 罫線の枠を見つける。gray は元の画像
 std::vector<Frame> find_frames(const cv::Mat& gray, double dpi);
 
-// 推論セッションを作る。GPUが使えなければCPUで動く。used_gpu に実際に使った方を返す
-std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu, bool* used_gpu = nullptr);
+// 推論セッションを作る。GPUが使えなければCPUで動く。used_gpu に実際に使った方を返す。
+// GPUを試して使えなかったときは、gpu_error にその理由（利用者向けの説明と、ライブラリのメッセージ）を返す
+std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu, bool* used_gpu = nullptr,
+                                           std::string* gpu_error = nullptr);
 Ort::Env& ort_env();
 
 class Detector {
@@ -60,6 +62,7 @@ public:
     // 文字列領域の外接矩形を元画像の座標で返す
     std::vector<Box> detect(const cv::Mat& gray, double scale);
     bool gpu = false;
+    std::string gpu_error;  // GPUを使えなかった理由（使えたとき、使わない指定のときは空）
 
 private:
     std::unique_ptr<Ort::Session> sess_;
@@ -94,6 +97,7 @@ public:
     // clean_out を渡すと、線を消した画像を返す（専用認識器が同じ画像を使うため）
     std::vector<Token> run(const cv::Mat& gray, double dpi, cv::Mat* clean_out = nullptr);
     bool gpu() const { return det_.gpu; }
+    const std::string& gpu_error() const { return det_.gpu_error; }
     // 範囲の決まっている領域を読む（文字列の検出はしない）
     void recognize(const cv::Mat& gray, std::vector<Token*>& tokens) { rec_.recognize(gray, tokens); }
 

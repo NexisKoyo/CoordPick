@@ -102,3 +102,15 @@ begin
     Result := False;
   end;
 end;
+
+// NVIDIAのGPUがあるのにGPU追加パックが入っていなければ、最後の画面で知らせる。
+// GPUの有無は、NVIDIAのドライバが入れる nvcuda.dll で見る。追加パックの有無は、それが入れるDLLで見る
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpFinished) and FileExists(ExpandConstant('{sys}\nvcuda.dll')) and
+     not FileExists(ExpandConstant('{app}\onnxruntime_providers_cuda.dll')) then
+    WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10#13#10 +
+      'このPCには NVIDIA のGPUがあります。' +
+      'GPU追加パック（CoordPick_GPU_{#AppVersion}.exe）も入れると、文字の読み取り（OCR）が速くなります。' +
+      '入れなくてもCPUで動きます（結果は同じです）。';
+end;

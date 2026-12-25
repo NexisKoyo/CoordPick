@@ -9,6 +9,30 @@
 
 namespace sokuryo {
 
+std::vector<std::string> missing_gpu_dlls() {
+    std::vector<std::string> miss;
+    auto loadable = [](const wchar_t* name) {
+        HMODULE h = LoadLibraryExW(name, nullptr, 0);
+        if (!h) return false;
+        FreeLibrary(h);
+        return true;
+    };
+    // ドライバ。なければNVIDIAのドライバが入っていない
+    if (!loadable(L"nvcuda.dll")) miss.push_back("nvcuda.dll（NVIDIAのドライバ）");
+    // ONNX Runtime のCUDA用DLLは onnxruntime.dll と同じフォルダから読まれる
+    wchar_t buf[MAX_PATH] = {};
+    HMODULE ort = GetModuleHandleW(L"onnxruntime.dll");
+    if (ort && GetModuleFileNameW(ort, buf, MAX_PATH)) {
+        std::filesystem::path dir = std::filesystem::path(buf).parent_path();
+        for (const wchar_t* n : {L"onnxruntime_providers_shared.dll", L"onnxruntime_providers_cuda.dll"})
+            if (!std::filesystem::exists(dir / n)) miss.push_back(to_utf8(n) + "（GPU追加パック）");
+    }
+    for (const wchar_t* n : {L"cudart64_13.dll", L"cublas64_13.dll", L"cublasLt64_13.dll", L"cufft64_12.dll",
+                             L"cudnn64_9.dll", L"cudnn_graph64_9.dll", L"cudnn_ops64_9.dll", L"cudnn_cnn64_9.dll"})
+        if (!loadable(n)) miss.push_back(to_utf8(n) + "（GPU追加パックの gpu フォルダ）");
+    return miss;
+}
+
 std::wstring to_wide(const std::string& s) {
     if (s.empty()) return {};
     int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);

@@ -21,6 +21,8 @@ inline double round_n(double x, int n) {
 
 std::wstring to_wide(const std::string& s);
 std::string to_utf8(const std::wstring& w);
+// GPUで動かすのに要るDLLのうち、読み込めないものを並べる（ドライバ、ONNX RuntimeのCUDA用DLL、CUDA、cuDNN）
+std::vector<std::string> missing_gpu_dlls();
 std::u32string to_u32(const std::string& s);
 std::string from_u32(const std::u32string& s);
 std::filesystem::path u8path(const std::string& s);

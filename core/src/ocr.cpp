@@ -91,10 +91,52 @@ Ort::Env& ort_env() {
     return env;
 }
 
-std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu, bool* used_gpu) {
+// GPUを使えなかったときのライブラリのメッセージに、利用者向けの説明を付ける
+static std::string explain_gpu_error(const std::string& msg) {
+    auto has = [&](const char* s) { return msg.find(s) != std::string::npos; };
+    std::string hint;
+    if (has("onnxruntime_providers_cuda") || has("onnxruntime_providers_shared") || has("Failed to load shared library"))
+        hint = "GPU用のDLLを読み込めません。GPU追加パックが入っていないか、"
+               "その中のDLL（gpu フォルダの CUDA・cuDNN）が見つかりません。";
+    else if (has("driver version is insufficient") || has("CUDA driver version"))
+        hint = "NVIDIAのドライバが古すぎます。CUDA 13 に対応したドライバ（580 以降）に更新してください。";
+    else if (has("no CUDA-capable device") || has("CUDA failure 100"))
+        hint = "CUDAを使えるGPUが見つかりません（NVIDIAのGPUがないか、ドライバが入っていません）。";
+    else if (has("cudnn") || has("cuDNN"))
+        hint = "cuDNN のDLLを読み込めません。GPU追加パックを入れ直してください。";
+    else if (has("out of memory"))
+        hint = "GPUのメモリが足りません。";
+    else
+        hint = "GPUを使う準備に失敗しました。";
+    return hint + "\n（詳細: " + msg + "）";
+}
+
+// GPUに要るDLLが揃っているか。足りなければ利用者向けの説明を返す（揃っていれば空）。
+// cuDNN が欠けていると、準備は通っても最初の推論でエラーになり解析ごと止まるので、先に調べる。
+// 結果は変わらないので1回だけ調べる
+static const std::string& gpu_dll_problem() {
+    static const std::string problem = [] {
+        std::vector<std::string> miss = missing_gpu_dlls();
+        if (miss.empty()) return std::string();
+        std::string s = "GPU用のDLLを読み込めません。GPU追加パックが入っていないか、"
+                        "その中のDLL（gpu フォルダの CUDA・cuDNN）が見つかりません。\n読み込めないDLL:";
+        for (const auto& m : miss) s += "\n  " + m;
+        return s;
+    }();
+    return problem;
+}
+
+std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu, bool* used_gpu,
+                                           std::string* gpu_error) {
     std::wstring wpath = to_wide(path);
     if (used_gpu) *used_gpu = false;
-    if (use_gpu) {
+    if (gpu_error) gpu_error->clear();
+    // 先にライブラリの環境（ログの出力先）を作っておく。ないうちにGPUの準備が失敗すると、
+    // 本当の理由ではなく「ログの出力先がない」という例外になってしまう
+    ort_env();
+    if (use_gpu && !gpu_dll_problem().empty()) {
+        if (gpu_error) *gpu_error = gpu_dll_problem();
+    } else if (use_gpu) {
         // CUDAのDLLやGPUが1つでも欠けていれば例外になる。その場合はCPUで動かす（エラーにしない）
         try {
             Ort::SessionOptions opts;
@@ -104,7 +146,8 @@ std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu
             auto s = std::make_unique<Ort::Session>(ort_env(), wpath.c_str(), opts);
             if (used_gpu) *used_gpu = true;
             return s;
-        } catch (const std::exception&) {
+        } catch (const std::exception& e) {
+            if (gpu_error) *gpu_error = explain_gpu_error(e.what());
         }
     }
     Ort::SessionOptions opts;
@@ -115,7 +158,7 @@ std::unique_ptr<Ort::Session> make_session(const std::string& path, bool use_gpu
 // ---------- 検出 ----------
 
 Detector::Detector(const std::string& model_path, bool use_gpu) {
-    sess_ = make_session(model_path, use_gpu, &gpu);
+    sess_ = make_session(model_path, use_gpu, &gpu, &gpu_error);
     Ort::AllocatorWithDefaultOptions alloc;
     inp_ = sess_->GetInputNameAllocated(0, alloc).get();
     out_ = sess_->GetOutputNameAllocated(0, alloc).get();

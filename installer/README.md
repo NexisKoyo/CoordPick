@@ -15,6 +15,7 @@ Inno Setup 6 で作る。`pwsh installer\build.ps1`（GPU追加パックも作�
 - 版を上げたものを実行すると上書きインストールになる。版は `app\CoordPick.csproj` の `Version`。
 - アンインストールしても、利用者のデータ（`%LOCALAPPDATA%\CoordPick` の項目対応・OCR結果・修正）は残す。
 - GPU追加パックは NVIDIA のGPUとドライバがあるPC向け。入れてもGPUが使えなければCPUで動く。
+  本体のインストールの最後の画面で、NVIDIAのドライバ（`nvcuda.dll`）があるのに追加パックが入っていなければ、入れるよう知らせる。
 - 項目対応の初期値は `profiles_default.json`（確認済みの様式だけ）。同梱する様式を増やすときはこれを差し替える。
 - 無人インストール: `CoordPick_Setup_<版>.exe /VERYSILENT /CURRENTUSER`
 - 学習パックは任意。なくても解析はできる。両方入っているときはGPU版を使い、GPUが使えなければCPUで学習する。先に core\trainer をビルドしておく（core\README.md）。
