@@ -1,5 +1,5 @@
 import sys,os,json,torch
-sys.path.insert(0,os.path.dirname(__file__)); sys.path.insert(0,r"D:\proj\SokuryozuToCSV\proto\hw")
+sys.path.insert(0,os.path.dirname(__file__)); sys.path.insert(0,r"D:\proj\CoordPick\proto\hw")
 from seg import *
 from train_digits import Net,norm28
 def sign_of(cl,x0,x1,y0,y1):

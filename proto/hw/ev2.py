@@ -1,7 +1,7 @@
 import json,sys
 tot=[0,0,0,0]
 for pg in [int(a) for a in sys.argv[2:]]:
-    T=[l.split() for l in open(rf"D:\proj\SokuryozuToCSV\work\hw\truth{pg}.txt").read().split("\n") if l.strip()]
+    T=[l.split() for l in open(rf"D:\proj\CoordPick\work\hw\truth{pg}.txt").read().split("\n") if l.strip()]
     P=json.load(open(sys.argv[1]+f"/read{pg}.json")); assert len(T)==40,(pg,len(T))
     ok=n=fp=blank=0; bad=[]
     for k,(r,t) in enumerate(zip(P,T)):

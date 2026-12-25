@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,r"D:\proj\SokuryozuToCSV\proto\hw")
+sys.path.insert(0,r"D:\proj\CoordPick\proto\hw")
 from hw import *
 doc=pdfio.open_pdf(PDF); p=int(sys.argv[2]); a0,a1=int(sys.argv[3]),int(sys.argv[4])
 g,dpi=pdfio.page_gray(doc,p-1); g,a=deskew(g,dpi); ys,xs,narrow,_=layout(g,dpi); gs=groups(xs,narrow,dpi)

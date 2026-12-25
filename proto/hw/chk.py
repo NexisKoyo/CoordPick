@@ -1,7 +1,7 @@
 import sys,os,json,torch
-sys.path.insert(0,r"D:\proj\SokuryozuToCSV\proto\hw")
+sys.path.insert(0,r"D:\proj\CoordPick\proto\hw")
 from rec import *
-out=sys.argv[1]; doc=pdfio.open_pdf(PDF); net=Net(); net.load_state_dict(torch.load(r"D:\proj\SokuryozuToCSV\work\hw\digits_v2.pt")); net.eval()
+out=sys.argv[1]; doc=pdfio.open_pdf(PDF); net=Net(); net.load_state_dict(torch.load(r"D:\proj\CoordPick\work\hw\digits_v2.pt")); net.eval()
 for p in [int(a) for a in sys.argv[2:]]:
     g,dpi=pdfio.page_gray(doc,p-1); g,a=deskew(g,dpi); rows,(ys,xs,gs)=read_page(g,dpi,net)
     json.dump(rows,open(f"{out}/read{p}.json","w"))

@@ -1,7 +1,7 @@
 import sys,cv2,numpy as np
-sys.path.insert(0,r"D:\proj\SokuryozuToCSV\proto")
+sys.path.insert(0,r"D:\proj\CoordPick\proto")
 from sokuryo import pdfio
-PDF=r"D:\proj\SokuryozuToCSV\sample\公図等転写図（資料図）.pdf"
+PDF=r"D:\proj\CoordPick\sample\公図等転写図（資料図）.pdf"
 def runs(mask,minlen=1):
     out=[];s=None
     for i,v in enumerate(list(mask)+[False]):

@@ -1,7 +1,7 @@
 [project]
 name = "sokuryo-proto"
 version = "0.1.0"
-description = "SokuryozuToCSV prototype (algorithm validation only; product is C++)"
+description = "CoordPick prototype (algorithm validation only; product is C++)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy",

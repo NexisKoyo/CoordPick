@@ -2,9 +2,9 @@
 import json, io, os, glob, collections
 from sokuryo.points import normalize_number, normalize_label, is_null_name
 
-draft = r"D:\proj\SokuryozuToCSV\work\gt_draft"
-out = r"D:\proj\SokuryozuToCSV\data\groundtruth\公図等転写図（資料図）"
-blocks = r"D:\proj\SokuryozuToCSV\work\out\公図等転写図（資料図）\blocks"
+draft = r"D:\proj\CoordPick\work\gt_draft"
+out = r"D:\proj\CoordPick\data\groundtruth\公図等転写図（資料図）"
+blocks = r"D:\proj\CoordPick\work\out\公図等転写図（資料図）\blocks"
 os.makedirs(out, exist_ok=True)
 # 目視で読みを直した点番号 (ページ, 行) -> 値
 FIX = {(32, 12): "2003", (32, 14): "1515", (33, 5): "2627", (35, 2): "2627", (36, 3): "2633", (40, 14): "2623"}

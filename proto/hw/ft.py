@@ -1,10 +1,10 @@
 """実際の帳票の字で追加学習し、別のページで測る。 python ft.py <学習ページ> <評価ページ>"""
 import sys,os,json,torch,torch.nn.functional as F
-sys.path.insert(0,os.path.dirname(__file__)); sys.path.insert(0,r"D:\proj\SokuryozuToCSV\proto\hw")
+sys.path.insert(0,os.path.dirname(__file__)); sys.path.insert(0,r"D:\proj\CoordPick\proto\hw")
 import rec
 from rec import *
 from train_digits import load,augment
-W=r"D:\proj\SokuryozuToCSV\work\hw"
+W=r"D:\proj\CoordPick\work\hw"
 def samples(p,net):
     """正解と数字の数が合った項目から、(画像, 正解の数字) を集める。読み取りの途中を横取りする"""
     doc=pdfio.open_pdf(PDF); g,dpi=pdfio.page_gray(doc,p-1); g,a=deskew(g,dpi)
@@ -32,7 +32,7 @@ if __name__=="__main__":
     for p in tr:
         x,y=samples(p,net); X.append(x); Y.append(y); print("page",p,"samples",len(y))
     X=np.concatenate(X); Y=np.concatenate(Y)
-    rng=np.random.default_rng(2); mx,my=load(r"D:\proj\SokuryozuToCSV\data\public\mnist","train")
+    rng=np.random.default_rng(2); mx,my=load(r"D:\proj\CoordPick\data\public\mnist","train")
     idx=rng.choice(len(mx),12000,replace=False); RX=[];RY=[]
     for i in idx:
         t=augment(mx[i],rng)

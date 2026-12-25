@@ -1,6 +1,6 @@
 import sys,json
 def ev(p,d):
-    t=[l.split() for l in open(rf"D:\proj\SokuryozuToCSV\work\hw\truth{p}.txt").read().split("\n") if l.strip()]
+    t=[l.split() for l in open(rf"D:\proj\CoordPick\work\hw\truth{p}.txt").read().split("\n") if l.strip()]
     r=json.load(open(f"{d}/read{p}.json")); ok=0;n=0;dig=0;dn=0;bad=[]
     for k,(tr,row) in enumerate(zip(t,r)):
         for j in range(2):
